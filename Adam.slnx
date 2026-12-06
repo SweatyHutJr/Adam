@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Adam/Adam.vcxproj" Id="02dd273a-077a-4d28-892c-dac2227affda" />
+</Solution>
