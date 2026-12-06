@@ -20,17 +20,25 @@ namespace {
 }
 
 void Aimbot::Run() {
-    if (!Config.enabled) return;
-    if (!Globals::Modules::clientBase) return;
+    if (!Config.enabled) 
+        return;
+
+    if (!Globals::Modules::clientBase) 
+        return;
 
     const int aimKey = aimKeyCodes[selectedAimKeyIndex];
-    if (!(GetAsyncKeyState(aimKey) & 0x8000)) return;
+    if (!(GetAsyncKeyState(aimKey) & 0x8000)) 
+        return;
 
     const uintptr_t localPawn = Globals::LocalPlayerPawn::localPlayer;
-    if (!localPawn) return;
+    if (!localPawn)
+        return;
 
-    if (Globals::LocalPlayerPawn::health <= 0) return;
-    if (Globals::LocalPlayerPawn::lifeState != 0) return;
+    if (Globals::LocalPlayerPawn::health <= 0)
+        return;
+
+    if (Globals::LocalPlayerPawn::lifeState != 0)
+        return;
 
     const int localTeam = Globals::LocalPlayerPawn::teamNum;
     const QAngle currentAngle = Globals::View::viewAngles;
@@ -44,7 +52,8 @@ void Aimbot::Run() {
     bool targetFound = false;
 
     for (uintptr_t pawn : cachedPawns) {
-        if (pawn == localPawn) continue;
+        if (pawn == localPawn)
+            continue;
 
         int team = localTeam;
         int health = 0;
@@ -57,8 +66,11 @@ void Aimbot::Run() {
             health = memory::read<int>(pawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_iHealth);
         }
 
-        if (!Config.targetTeammates && team == localTeam) continue;
-        if (health <= 0 || health > 100) continue;
+        if (!Config.targetTeammates && team == localTeam)
+            continue;
+
+        if (health <= 0 || health > 100)
+            continue;
 
         uintptr_t boneArray = 0;
         auto bit = boneArrayCache.find(pawn);
@@ -75,12 +87,17 @@ void Aimbot::Run() {
         if (boneArray == 0) continue;
 
         Vector3 headPos;
-        if (!memory::readBoneArray(boneArray, 8)) continue;
-        if (!memory::getBoneFromBuffer(7, headPos)) continue;
+
+        if (!memory::readBoneArray(boneArray, 8))
+            continue;
+
+        if (!memory::getBoneFromBuffer(7, headPos))
+            continue;
 
         if (Config.visibleOnly && team != localTeam) {
             bool isSpotted = memory::read<bool>(pawn + cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_entitySpottedState + 0x8);
-            if (!isSpotted) continue;
+            if (!isSpotted)
+                continue;
         }
 
         QAngle targetAngle = calcAngle(localEye, headPos);
@@ -100,7 +117,8 @@ void Aimbot::Run() {
         }
     }
 
-    if (!targetFound) return;
+    if (!targetFound)
+        return;
 
     QAngle targetAngle = calcAngle(localEye, bestTargetPos);
     while (targetAngle.y > 180.0f) targetAngle.y -= 360.0f;
@@ -116,15 +134,19 @@ void Aimbot::Run() {
 }
 
 void Aimbot::Draw() {
-    if (!Config.enabled || !Config.showFovCircle) return;
-    if (!Globals::Modules::clientBase) return;
+    if (!Config.enabled || !Config.showFovCircle) 
+        return;
+
+    if (!Globals::Modules::clientBase) 
+        return;
 
     ImGuiIO& io = ImGui::GetIO();
     const ImVec2 center(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f);
 
     constexpr float DEG2RAD = 3.14159265f / 180.0f;
     const float radius = (io.DisplaySize.y * 0.5f) * tanf(Config.fov * DEG2RAD) / tanf(45.0f * DEG2RAD);
-    if (radius < 1.0f) return;
+    if (radius < 1.0f)
+        return;
 
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
     dl->AddCircle(center, radius, IM_COL32(255, 255, 255, 200), 64, 1.5f);

@@ -2,14 +2,14 @@
 #include <Windows.h>
 
 namespace Aimbot {
-    struct Config_t {
+    struct config {
         bool  enabled = false;
         bool  targetTeammates = false;
         bool  visibleOnly = false;
         bool  showFovCircle = true;
         float fov = 10.0f;
         float smooth = 1.0f;
-    }; inline Config_t Config;
+    }; inline config Config;
 
     inline const char* aimKeyNames[] = {
         "Right Mouse Button",

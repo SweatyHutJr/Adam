@@ -3,7 +3,7 @@
 #include "ImGUI/imgui.h"
 
 namespace Menu {
-    struct Config_t {
+    struct config {
         bool showMenu = false;
         bool teamCheck = true;
         bool showBox = true;
@@ -12,7 +12,7 @@ namespace Menu {
         bool showDistance = false;
         bool showBones = false;
     };
-    inline Config_t Config;
+    inline config Config;
 
     void drawMenu();
 }

@@ -9,7 +9,8 @@
 namespace Triggerbot {
 
     void Run() {
-        if (!Globals::Modules::clientBase) return;
+        if (!Globals::Modules::clientBase)
+            return;
 
         if (!Triggerbot::Config.enabled) {
             if (Config.isTriggering) {

@@ -4,7 +4,7 @@ namespace BHop {
 
 	void run();
 
-	struct Config {
+	struct config {
 		bool enabled = true;
-	}; inline Config config;;
+	}; inline config Config;;
 }

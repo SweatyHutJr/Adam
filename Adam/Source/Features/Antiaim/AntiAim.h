@@ -7,14 +7,14 @@ namespace AntiAim {
 
     enum class Mode { TurnAround = 0 };
 
-    struct Config_t {
+    struct config {
         bool  enabled = false;
         bool  moveFix = true;
         int   modeIndex = 0;
 
         float pitch = 89.0f;
         float yawOffset = 180.0f;
-    }; inline Config_t Config;
+    }; inline config Config;
 
     inline const char* modeNames[] = { "Turn Around" };
 

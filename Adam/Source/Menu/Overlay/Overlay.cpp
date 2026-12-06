@@ -13,22 +13,32 @@ void InitEspState(uintptr_t base) {
 }
 
 void RefreshPlayerCache(uintptr_t localPawn) {
+
     uintptr_t listEntry = memory::read<uintptr_t>(entityList + 0x10);
-    if (!listEntry) return;
-    if (GetTickCount64() - lastCacheTime <= 3000 && !cachedControllers.empty()) return;
+    if (!listEntry)
+        return;
+
+    if (GetTickCount64() - lastCacheTime <= 3000 && !cachedControllers.empty()) 
+        return;
 
     cachedControllers.clear();
     cachedPawns.clear();
 
     for (int i = 1; i < 64; i++) {
         uintptr_t pc = memory::read<uintptr_t>(listEntry + i * 0x70);
-        if (!pc) continue;
+        if (!pc)
+            continue;
+
         uintptr_t pawnId = memory::read<uintptr_t>(pc + cs2_dumper::schemas::client_dll::CCSPlayerController::m_hPlayerPawn);
-        if (!pawnId) continue;
+        if (!pawnId) 
+            continue;
         uintptr_t le2 = memory::read<uintptr_t>(entityList + 0x8 * ((pawnId & 0x7FFF) >> 9) + 0x10);
-        if (!le2) continue;
+        if (!le2) 
+            continue;
+
         uintptr_t pawn = memory::read<uintptr_t>(le2 + 0x70 * (pawnId & 0x1FF));
-        if (!pawn) continue;
+        if (!pawn)
+            continue;
 
         cachedControllers.push_back(pc);
         cachedPawns.push_back(pawn);
@@ -53,25 +63,29 @@ void RefreshPlayerCache(uintptr_t localPawn) {
     lastCacheTime = GetTickCount64();
 }
 
-// ---------- ESP drawing ----------
 
 void DrawESP(IDXGISwapChain* sc) {
-    if (!sc || !clientBase) return;
+    if (!sc || !clientBase)
+        return;
 
     DXGI_SWAP_CHAIN_DESC sd = {};
     sc->GetDesc(&sd);
     const int W = (int)sd.BufferDesc.Width;
     const int H = (int)sd.BufferDesc.Height;
-    if (W <= 0 || H <= 0) return;
+    if (W <= 0 || H <= 0)
+        return;
 
     auto draw_list = ImGui::GetBackgroundDrawList();
-    if (!draw_list) return;
+    if (!draw_list)
+        return;
 
     uintptr_t localPawn = memory::read<uintptr_t>(clientBase + cs2_dumper::offsets::client_dll::dwLocalPlayerPawn);
-    if (!localPawn) return;
+    if (!localPawn)
+        return;
 
     std::array<float, 16> viewMatrix{};
-    if (!memory::readRaw(viewMatrixPtr, viewMatrix.data(), sizeof(viewMatrix))) return;
+    if (!memory::readRaw(viewMatrixPtr, viewMatrix.data(), sizeof(viewMatrix))) 
+        return;
 
     int localHealth = memory::read<int>(localPawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_iHealth);
     int lTeam = memory::read<int>(localPawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_iTeamNum);
@@ -98,7 +112,8 @@ void DrawESP(IDXGISwapChain* sc) {
         const auto& pawns = cachedPawns;
         for (size_t p = 0; p < pawns.size(); p++) {
             uintptr_t pawn = pawns[p];
-            if (pawn == localPawn) continue;
+            if (pawn == localPawn)
+                continue;
 
             oldOrigin player = memory::read<oldOrigin>(pawn + cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_vOldOrigin);
             int health = memory::read<int>(pawn + cs2_dumper::schemas::client_dll::C_BaseEntity::m_iHealth);
@@ -107,8 +122,11 @@ void DrawESP(IDXGISwapChain* sc) {
             auto mIt = metaCache.find(pawn);
             if (mIt != metaCache.end()) team = mIt->second.team;
 
-            if (Menu::Config.teamCheck && team == lTeam) continue;
-            if (!health || health > 100) continue;
+            if (Menu::Config.teamCheck && team == lTeam)
+                continue;
+
+            if (!health || health > 100) 
+                continue;
 
             Vector3 feetPos = { player.cords[0], player.cords[1], player.cords[2] };
             Vector3 headPos = { feetPos.x, feetPos.y, feetPos.z + 65.0f };
@@ -118,11 +136,16 @@ void DrawESP(IDXGISwapChain* sc) {
             float dy = localEye.y - feetPos.y;
             float dz = localEye.z - feetPos.z;
             float distF = sqrtf(dx * dx + dy * dy + dz * dz);
-            if (std::isnan(distF)) continue;
+            if (std::isnan(distF)
+                ) continue;
+
             int distance = (int)(distF * 0.01905f);
 
-            if (!worldToScreen(feetPos, feet, viewMatrix.data(), W, H)) continue;
-            if (!worldToScreen(headPos, head, viewMatrix.data(), W, H)) continue;
+            if (!worldToScreen(feetPos, feet, viewMatrix.data(), W, H))
+                continue;
+
+            if (!worldToScreen(headPos, head, viewMatrix.data(), W, H)) 
+                continue;
 
             int topY = (int)head.y, bottomY = (int)feet.y;
             if (topY > bottomY) std::swap(topY, bottomY);
@@ -171,7 +194,8 @@ void DrawESP(IDXGISwapChain* sc) {
                     IM_COL32(200, 100, 255, 255), distStr);
             }
 
-            if (!Menu::Config.showBones) continue;
+            if (!Menu::Config.showBones) 
+                continue;
 
             uintptr_t boneArray = 0;
             auto bit = boneArrayCache.find(pawn);
@@ -186,7 +210,8 @@ void DrawESP(IDXGISwapChain* sc) {
                         boneArrayCache[pawn] = boneArray;
                 }
             }
-            if (!boneArray) continue;
+            if (!boneArray)
+                continue;
 
             static const int bonePairs[][2] = {
                 { 7,6 },{ 6,4 },{ 4,3 },{ 3,2 },{ 2,1 },
@@ -200,8 +225,12 @@ void DrawESP(IDXGISwapChain* sc) {
             if (memory::readBoneArray(boneArray, 22)) {
                 for (int i = 1; i <= 22; i++) {
                     Vector3 bp;
-                    if (!memory::getBoneFromBuffer(i, bp)) continue;
-                    if (!worldToScreen(bp, sb[i], viewMatrix.data(), W, H)) continue;
+                    if (!memory::getBoneFromBuffer(i, bp)) 
+                        continue;
+
+                    if (!worldToScreen(bp, sb[i], viewMatrix.data(), W, H)) 
+                        continue;
+
                     if (sb[i].x >= 0 && sb[i].x <= W && sb[i].y >= 0 && sb[i].y <= H)
                         valid[i] = true;
                 }
@@ -218,7 +247,6 @@ void DrawESP(IDXGISwapChain* sc) {
     }
 }
 
-// ---------- window / swapchain ----------
 
 LRESULT CALLBACK OverlayWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (ImGui_ImplWin32_WndProcHandler(h, m, w, l))
@@ -233,11 +261,13 @@ bool CreateOverlayDevice(HWND hwnd, int w, int h) {
         nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
         featureLevels, ARRAYSIZE(featureLevels), D3D11_SDK_VERSION,
         &pd3dDevice, &fl, &pd3dDeviceContext);
-    if (FAILED(hr)) return false;
+    if (FAILED(hr)) 
+        return false;
 
     IDXGIDevice* dxgiDevice = nullptr;
     hr = pd3dDevice->QueryInterface(__uuidof(IDXGIDevice), (void**)&dxgiDevice);
-    if (!dxgiDevice) return false;
+    if (!dxgiDevice)
+        return false;
 
     IDXGIAdapter* adapter = nullptr;
     dxgiDevice->GetAdapter(&adapter);
@@ -245,7 +275,10 @@ bool CreateOverlayDevice(HWND hwnd, int w, int h) {
     IDXGIFactory2* factory = nullptr;
     adapter->GetParent(__uuidof(IDXGIFactory2), (void**)&factory);
     adapter->Release();
-    if (!factory) { dxgiDevice->Release(); return false; }
+    if (!factory) { 
+        dxgiDevice->Release();
+        return false; 
+    }
 
     DXGI_SWAP_CHAIN_DESC1 desc = {};
     desc.Width = w;
@@ -266,7 +299,8 @@ bool CreateOverlayDevice(HWND hwnd, int w, int h) {
 
     hr = DCompositionCreateDevice(dxgiDevice, __uuidof(IDCompositionDevice), (void**)&dcompDevice);
     dxgiDevice->Release();
-    if (FAILED(hr)) return false;
+    if (FAILED(hr)) 
+        return false;
 
     dcompDevice->CreateTargetForHwnd(hwnd, TRUE, &dcompTarget);
     dcompDevice->CreateVisual(&dcompVisual);
@@ -288,16 +322,26 @@ HWND SetupOverlay() {
     while (!game) {
         EnumWindows([](HWND w, LPARAM lp) -> BOOL {
             DWORD pid = 0; GetWindowThreadProcessId(w, &pid);
-            if (pid != GetCurrentProcessId())      return TRUE;
-            if (!IsWindowVisible(w))               return TRUE;
+            if (pid != GetCurrentProcessId())     
+                return TRUE;
+
+            if (!IsWindowVisible(w))               
+                return TRUE;
+
             RECT r; GetClientRect(w, &r);
-            if (r.right <= 100 || r.bottom <= 100) return TRUE;
+            if (r.right <= 100 || r.bottom <= 100)
+                return TRUE;
+
             char cls[256]; GetClassNameA(w, cls, 256);
-            if (strcmp(cls, "ConsoleWindowClass") == 0) return TRUE;
+            if (strcmp(cls, "ConsoleWindowClass") == 0)
+                return TRUE;
+
             *(HWND*)lp = w;
             return FALSE;
             }, (LPARAM)&game);
-        if (!game) Sleep(500);
+
+        if (!game) 
+            Sleep(500);
     }
 
     RECT cr; GetClientRect(game, &cr);
@@ -309,14 +353,16 @@ HWND SetupOverlay() {
     wc.lpszClassName = L"DiscordOverlay";
     RegisterClassEx(&wc);
 
-    // Exact old-project behavior: layered + transparent + topmost.
     hwndOverlay = CreateWindowEx(
         WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW |
         WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP,
         wc.lpszClassName, L"", WS_POPUP,
         tl.x, tl.y, cr.right, cr.bottom,
         nullptr, nullptr, wc.hInstance, nullptr);
-    if (!hwndOverlay) { UnregisterClassW(L"DiscordOverlay", GetModuleHandle(nullptr)); return nullptr; }
+    if (!hwndOverlay) {
+        UnregisterClassW(L"DiscordOverlay", GetModuleHandle(nullptr)); 
+        return nullptr; 
+    }
 
     SetLayeredWindowAttributes(hwndOverlay, 0, 255, LWA_ALPHA);
 

@@ -16,17 +16,18 @@
 #include "../Features/AntiAim/AntiAim.h"
 
 static volatile bool running = true;
-static HANDLE g_mutex = nullptr;
+static HANDLE mutex = nullptr;
 
 DWORD WINAPI MainThread(LPVOID lpParam)
 {
     HMODULE hModule = (HMODULE)lpParam;
 
-    AllocConsole();
-    FILE* f = nullptr;
-    freopen_s(&f, "CONOUT$", "w", stdout);
+    //AllocConsole();
+    //FILE* f = nullptr;
+    //freopen_s(&f, "CONOUT$", "w", stdout);
 
     OutputDebugStringA("Waiting for client.dll...\n");
+
     Updater::init();
     while (!Globals::Modules::clientBase) {
         Sleep(500);
@@ -45,12 +46,16 @@ DWORD WINAPI MainThread(LPVOID lpParam)
     HWND overlay = SetupOverlay();
     if (!overlay) {
         OutputDebugStringA("Overlay setup failed\n");
-        if (f) fclose(f);
+        //if (f) fclose(f);
         FreeConsole();
-        if (g_mutex) { ReleaseMutex(g_mutex); CloseHandle(g_mutex); g_mutex = nullptr; }
+        if (mutex) {
+            ReleaseMutex(mutex); 
+            CloseHandle(mutex); mutex = nullptr; 
+        }
         FreeLibraryAndExitThread(hModule, 0);
         return 0;
     }
+
     InitEspState(Globals::Modules::clientBase);
     OutputDebugStringA("Overlay ready (F11 to unload)\n");
 
@@ -77,22 +82,22 @@ DWORD WINAPI MainThread(LPVOID lpParam)
         fovChanger::fovChanger();
     }
 
-    if (f) fclose(f);
-    FreeConsole();
+    //if (f) fclose(f);
+    //FreeConsole();
     Hooks::Shutdown();
     while (ShowCursor(TRUE) < 0) {}
     TeardownOverlay();
-    if (g_mutex) { ReleaseMutex(g_mutex); CloseHandle(g_mutex); g_mutex = nullptr; }
+    if (mutex) { ReleaseMutex(mutex); CloseHandle(mutex); mutex = nullptr; }
     FreeLibraryAndExitThread(hModule, 0);
     return 0; 
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
-        g_mutex = CreateMutexA(nullptr, TRUE, "Cs2CheatInstance_v1");
+        mutex = CreateMutexA(nullptr, TRUE, "Cs2CheatInstance_v1");
         if (GetLastError() == ERROR_ALREADY_EXISTS) {
             OutputDebugStringA("[DllMain] already loaded, aborting\n");
-            if (g_mutex) { CloseHandle(g_mutex); g_mutex = nullptr; }
+            if (mutex) { CloseHandle(mutex); mutex = nullptr; }
             return FALSE;
         }
         DisableThreadLibraryCalls(hModule);

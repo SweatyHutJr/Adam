@@ -9,11 +9,16 @@
 #include <cmath>
 
 void Radar::Draw() {
-    if (!Config.enabled) return;
-    if (!Globals::Modules::clientBase) return;
+
+    if (!Config.enabled) 
+        return;
+
+    if (!Globals::Modules::clientBase)
+        return;
 
     const uintptr_t localPawn = Globals::LocalPlayerPawn::localPlayer;
-    if (!localPawn) return;
+    if (!localPawn)
+        return;
 
     const Vector localPos = Globals::LocalPlayerPawn::origin;
     const int    localTeam = Globals::LocalPlayerPawn::teamNum;
@@ -44,19 +49,29 @@ void Radar::Draw() {
     dl->AddCircle(ImVec2(CX, CY), 5.0f, IM_COL32(255, 255, 255, 220), 1.0f);
 
     for (uintptr_t pawn : cachedPawns) {
-        if (pawn == localPawn) continue;
+
+        if (pawn == localPawn)
+            continue;
 
         auto mIt = Globals::playerMetaCache.find(pawn);
-        if (mIt == Globals::playerMetaCache.end()) continue;
+        if (mIt == Globals::playerMetaCache.end())
+            continue;
+
         const auto& meta = mIt->second;
 
-        if (Config.teamCheck && meta.team == localTeam) continue;
-        if (meta.health <= 0 || meta.health > 100) continue;
-        if (meta.lifeState != 0) continue;
+        if (Config.teamCheck && meta.team == localTeam)
+            continue;
+
+        if (meta.health <= 0 || meta.health > 100)
+            continue;
+
+        if (meta.lifeState != 0)
+            continue;
 
         float dx = meta.origin.x - localPos.x;
         float dy = meta.origin.y - localPos.y;
-        if (dx * dx + dy * dy > range * range) continue;
+        if (dx * dx + dy * dy > range * range)
+            continue;
 
         float fwd = dx * cy + dy * sy;
         float right = dx * sy - dy * cy;

@@ -125,7 +125,7 @@ namespace Menu {
             if (ImGui::BeginTabItem("Misc")) {
 
                 if (ImGui::CollapsingHeader("Movement", ImGuiTreeNodeFlags_DefaultOpen)) {
-                    ImGui::Checkbox("BHop", &BHop::config.enabled);
+                    ImGui::Checkbox("BHop", &BHop::Config.enabled);
                     ImGui::Spacing();
                 }
 

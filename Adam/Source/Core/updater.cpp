@@ -56,7 +56,8 @@ namespace Updater {
 
     void cacheEntities() {
         for (uintptr_t pawn : cachedPawns) {
-            if (!pawn) continue;
+            if (!pawn)
+                continue;
 
             auto& meta = Globals::playerMetaCache[pawn];
 

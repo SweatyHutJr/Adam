@@ -7,7 +7,7 @@
 
 namespace BHop {
     void run() {
-        if (!BHop::config.enabled)
+        if (!BHop::Config.enabled)
             return;
 
         if (!Globals::LocalPlayerPawn::localPlayer)

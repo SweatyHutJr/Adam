@@ -14,11 +14,11 @@ namespace Thirdperson {
         QAngle angles;           // 0x4B8
     };
 
-    struct Config_t {
+    struct config {
         bool  enabled = false;
         bool thirdpersonToggled = true;
         float distance = 200.f;
-    }; inline Config_t Config;
+    }; inline config Config;
 
     bool Install();
     void Uninstall();
@@ -36,7 +36,6 @@ inline const char* keyName[] = {
     "F3",
 };
 
-// Separate for third person (can be the same list)
 inline const int keyCodesThirdPerson[] = {
     VK_RBUTTON,
     VK_LBUTTON,
@@ -48,8 +47,7 @@ inline const int keyCodesThirdPerson[] = {
 inline int selectedKeyIndexThirdPerson = 0;
 inline int activeVkThirdPerson = keyCodesThirdPerson[0];
 
-inline bool isThirdPersonKeyPressed()
-{
+inline bool isThirdPersonKeyPressed() {
     for (int key : keyCodesThirdPerson)
     {
         if (GetAsyncKeyState(key) & 1)
@@ -59,11 +57,9 @@ inline bool isThirdPersonKeyPressed()
 }
 
 
-inline void UpdateThirdPersonToggle()
-{
-    // Check if the selected key was just pressed this frame
+inline void UpdateThirdPersonToggle() {
     if (GetAsyncKeyState(activeVkThirdPerson) & 1)
     {
-        Thirdperson::Config.thirdpersonToggled = !Thirdperson::Config.thirdpersonToggled;   // flip the state
+        Thirdperson::Config.thirdpersonToggled = !Thirdperson::Config.thirdpersonToggled;  
     }
 }
