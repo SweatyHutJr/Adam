@@ -68,13 +68,6 @@ DWORD WINAPI MainThread(LPVOID lpParam)
         if (GetAsyncKeyState(VK_F11) & 1)
             break;
 
-        if (GetAsyncKeyState(VK_F1) & 1) {
-            std::cout << "AA enabled : " << AntiAim::Config.enabled << '\n'
-                << "AA mode    : " << AntiAim::Config.modeIndex << '\n'
-                << "AA lastVa  : " << (void*)AntiAim::g_lastVa << '\n'
-                << "AA lastCmd : " << (void*)AntiAim::g_lastCmd << '\n';
-        }
-
         OverlayFrame();
         Updater::cache();
         BHop::run();

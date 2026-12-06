@@ -44,9 +44,6 @@ namespace Menu {
 
         if (ImGui::BeginTabBar("MainTabBar")) {
 
-            // ==========================================
-            // COMBAT TAB
-            // ==========================================
             if (ImGui::BeginTabItem("Combat")) {
 
                 if (ImGui::CollapsingHeader("Aimbot", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -88,9 +85,6 @@ namespace Menu {
                 ImGui::EndTabItem();
             }
 
-            // ==========================================
-            // VISUALS TAB
-            // ==========================================
             if (ImGui::BeginTabItem("Visuals")) {
 
                 if (ImGui::CollapsingHeader("ESP", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -128,9 +122,6 @@ namespace Menu {
                 ImGui::EndTabItem();
             }
 
-            // ==========================================
-            // MISC TAB
-            // ==========================================
             if (ImGui::BeginTabItem("Misc")) {
 
                 if (ImGui::CollapsingHeader("Movement", ImGuiTreeNodeFlags_DefaultOpen)) {
