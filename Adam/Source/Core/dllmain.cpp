@@ -93,19 +93,27 @@ DWORD WINAPI MainThread(LPVOID lpParam)
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID) {
-    if (reason == DLL_PROCESS_ATTACH) {
-        mutex = CreateMutexA(nullptr, TRUE, "Cs2CheatInstance_v1");
+    switch (reason) {
+    case DLL_PROCESS_ATTACH: {
+        HANDLE hMutex = CreateMutexA(nullptr, TRUE, "Cs2CheatInstance_v1");
         if (GetLastError() == ERROR_ALREADY_EXISTS) {
-            OutputDebugStringA("[DllMain] already loaded, aborting\n");
-            if (mutex) { CloseHandle(mutex); mutex = nullptr; }
+            OutputDebugStringA("[DllMain] Already loaded, aborting.\n");
+            if (hMutex) CloseHandle(hMutex);
             return FALSE;
         }
+        mutex = hMutex;
         DisableThreadLibraryCalls(hModule);
-        HANDLE t = CreateThread(nullptr, 0, (LPTHREAD_START_ROUTINE)MainThread, hModule, 0, nullptr);
-        if (t) CloseHandle(t);
+        HANDLE hThread = CreateThread(nullptr, 0, MainThread, hModule, 0, nullptr);
+        if (hThread) {
+            CloseHandle(hThread);
+        }
+        break;
     }
-    else if (reason == DLL_PROCESS_DETACH) {
+
+    case DLL_PROCESS_DETACH:
         running = false;
+        break;
     }
+
     return TRUE;
 }
