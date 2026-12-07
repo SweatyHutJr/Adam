@@ -59,7 +59,5 @@ inline bool isThirdPersonKeyPressed() {
 
 inline void UpdateThirdPersonToggle() {
     if (GetAsyncKeyState(activeVkThirdPerson) & 1)
-    {
         Thirdperson::Config.thirdpersonToggled = !Thirdperson::Config.thirdpersonToggled;  
-    }
 }

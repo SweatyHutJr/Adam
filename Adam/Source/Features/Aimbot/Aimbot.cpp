@@ -134,6 +134,7 @@ void Aimbot::Run() {
 }
 
 void Aimbot::Draw() {
+
     if (!Config.enabled || !Config.showFovCircle) 
         return;
 

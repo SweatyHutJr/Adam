@@ -20,21 +20,21 @@ void Radar::Draw() {
     if (!localPawn)
         return;
 
-    const Vector localPos = Globals::LocalPlayerPawn::origin;
-    const int    localTeam = Globals::LocalPlayerPawn::teamNum;
-    const QAngle va = Globals::View::viewAngles;
+    const Vector     localPos = Globals::LocalPlayerPawn::origin;
+    const int        localTeam = Globals::LocalPlayerPawn::teamNum;
+    const QAngle     va = Globals::View::viewAngles;
 
-    const float yawRad = va.y * (3.14159265f / 180.0f);
-    const float cy = cosf(yawRad);
-    const float sy = sinf(yawRad);
+    const float      yawRad = va.y * (3.14159265f / 180.0f);
+    const float      cy = cosf(yawRad);
+    const float      sy = sinf(yawRad);
 
-    const float R = Config.size;
-    const float M = 20.0f;
-    const float CX = Config.offsetX + R + M;
-    const float CY = Config.offsetY + R + M;
+    const float      R = Config.size;
+    const float      M = 20.0f;
+    const float      CX = Config.offsetX + R + M;
+    const float      CY = Config.offsetY + R + M;
 
-    const float range = Config.range;
-    const float k = R / range;
+    const float      range = Config.range;
+    const float      k = R / range;
 
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
 
