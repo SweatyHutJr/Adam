@@ -84,7 +84,8 @@ void Aimbot::Run() {
                     boneArrayCache[pawn] = boneArray;
             }
         }
-        if (boneArray == 0) continue;
+        if (boneArray == 0) 
+            continue;
 
         Vector3 headPos;
 
