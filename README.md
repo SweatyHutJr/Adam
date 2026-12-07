@@ -1,15 +1,12 @@
 # Preview
 <p align="center">
-  <img src="Anti-Aim/Images/4Github2.png" width="600" alt="Console menu">
+  <img src="Adam/Images/4Github2.png" width="600" alt="Console menu">
 </p>
 
 <p align="center">
-  <img src="Anti-Aim/Images/4Github1.png" width="600" alt="Console menu">
+  <img src="Adam/Images/4Github1.png" width="600" alt="Console menu">
 </p>
 
-<p align="center">
-  <img src="Anti-Aim/Images/ImGUIMenu.png" width="600" alt="Console menu">
-</p>
 
 
 https://github.com/user-attachments/assets/f0cff0e1-f05e-4e3a-8e3d-b45be2fa5327
