@@ -12,10 +12,7 @@ A fully-featured internal cheat for Counter-Strike 2, written in C++ and rendere
 </p>
 
 
-
-Uploading MedalTVCounterStrike220261129140542555-trim-1795996608816.mp4…
-
-
+https://github.com/user-attachments/assets/75785b91-2429-4e2b-99ec-97cfdf10903c
 
 ---
 
